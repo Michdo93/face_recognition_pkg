@@ -79,7 +79,7 @@ class FaceRecogniser(object):
     
                 if match[0]:
                     print "MATCH"
-                    name = "Barack"
+                    name = "StandingPerson"
     
                 face_names.append(name)
     
