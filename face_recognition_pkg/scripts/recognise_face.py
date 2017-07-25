@@ -17,8 +17,7 @@ class FaceRecogniser(object):
         rospack = rospkg.RosPack()
         # get the file path for face_recognition_pkg
         self.path_to_package = rospack.get_path('face_recognition_pkg')
-        print self.path_to_package
-    
+
         self.bridge_object = CvBridge()
         self.image_sub = rospy.Subscriber("/head_camera/rgb/image_raw",Image,self.camera_callback)
     
@@ -42,14 +41,19 @@ class FaceRecogniser(object):
         standing_person_image = face_recognition.load_image_file(image_path)
         standing_person_face_encoding = face_recognition.face_encodings(standing_person_image)[0]
         
+        
         # Initialize some variables
         face_locations = []
         face_encodings = []
         face_names = []
         process_this_frame = True
 
-        # Resize frame of video to 1/4 size for faster face recognition processing
-        small_frame = cv2.resize(video_capture, (0, 0), fx=0.25, fy=0.25)
+        # Resize frame of video to 1/2 size for faster face recognition processing
+        # If this is done be aware that you will have to make the recognition nearer.
+        # In this case it will work around maximum 1 meter, more it wont work properly
+        small_frame = cv2.resize(video_capture, (0, 0), fx=0.5, fy=0.5)
+        
+        #cv2.imshow("SMALL Image window", small_frame)
         
         # Only process every other frame of video to save time
         if process_this_frame:
@@ -66,19 +70,20 @@ class FaceRecogniser(object):
                 if match[0]:
                     print "MATCH"
                     name = "StandingPerson"
+                else:
+                    print "NO Match"
     
                 face_names.append(name)
-    
+
         process_this_frame = not process_this_frame
     
-        
-        # Display the results
         for (top, right, bottom, left), name in zip(face_locations, face_names):
+
             # Scale back up face locations since the frame we detected in was scaled to 1/4 size
-            top *= 4
-            right *= 4
-            bottom *= 4
-            left *= 4
+            top *= 2
+            right *= 2
+            bottom *= 2
+            left *= 2
     
             # Draw a box around the face
             cv2.rectangle(video_capture, (left, top), (right, bottom), (0, 0, 255), 2)
@@ -87,8 +92,7 @@ class FaceRecogniser(object):
             cv2.rectangle(video_capture, (left, bottom - 35), (right, bottom), (0, 0, 255))
             font = cv2.FONT_HERSHEY_DUPLEX
             cv2.putText(video_capture, name, (left + 6, bottom - 6), font, 1.0, (255, 255, 255), 1)
-            
-        
+
         # Display the resulting image
         cv2.imshow("Image window", video_capture)
         cv2.waitKey(1)

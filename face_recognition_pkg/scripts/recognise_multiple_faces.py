@@ -17,7 +17,6 @@ class FaceRecogniser(object):
         rospack = rospkg.RosPack()
         # get the file path for face_recognition_pkg
         self.path_to_package = rospack.get_path('face_recognition_pkg')
-        print self.path_to_package
     
         self.bridge_object = CvBridge()
         self.image_sub = rospy.Subscriber("/head_camera/rgb/image_raw",Image,self.camera_callback)
@@ -71,7 +70,7 @@ class FaceRecogniser(object):
         #ret, frame = video_capture.read()
         
         # Resize frame of video to 1/4 size for faster face recognition processing
-        small_frame = cv2.resize(video_capture, (0, 0), fx=0.25, fy=0.25)
+        small_frame = cv2.resize(video_capture, (0, 0), fx=0.5, fy=0.5)
         
         # Only process every other frame of video to save time
         if process_this_frame:
@@ -87,11 +86,11 @@ class FaceRecogniser(object):
                 name = "Unknown"
     
                 if match[0] and not match[1] and not match[2]:
-                    name = "bobeye"
+                    name = "Bob"
                 elif not match[0] and match[1] and not match[2]:
-                    name = "naoko"
+                    name = "Naoko"
                 elif not match[0] and not match[1] and match[2]:
-                    name = "standing_person"
+                    name = "Standing_person"
                 elif not match[0] and not match[1] and not match[2]:
                     name = ""
                 else:
@@ -106,10 +105,10 @@ class FaceRecogniser(object):
         # Display the results
         for (top, right, bottom, left), name in zip(face_locations, face_names):
             # Scale back up face locations since the frame we detected in was scaled to 1/4 size
-            top *= 4
-            right *= 4
-            bottom *= 4
-            left *= 4
+            top *= 2
+            right *= 2
+            bottom *= 2
+            left *= 2
     
             # Draw a box around the face
             cv2.rectangle(video_capture, (left, top), (right, bottom), (0, 0, 255), 2)
