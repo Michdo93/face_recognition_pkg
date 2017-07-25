@@ -24,16 +24,6 @@ class FaceRecogniser(object):
     
     def camera_callback(self,data):
         
-        """
-        try:
-            # We select bgr8 because its the OpneCV encoding by default
-            cv_image = self.bridge_object.imgmsg_to_cv2(data, desired_encoding="bgr8")
-        except CvBridgeError as e:
-            print(e)
-        
-        cv2.imshow("Image window", cv_image)
-        cv2.waitKey(1)
-        """
         self.recognise(data)
 
     def recognise(self,data):
@@ -47,27 +37,27 @@ class FaceRecogniser(object):
         
         
         # Load a sample picture of each person you want to recognise.
-        person_standing_image_file = os.path.join(self.path_to_package,"scripts/standing_person.png")
-        redhairman_image_file = os.path.join(self.path_to_package,"scripts/redhairman2.png")
-        manthinkingdae_image_file = os.path.join(self.path_to_package,"scripts/manthinkingdae2.png")
+        bobeye_image_file = os.path.join(self.path_to_package,"scripts/bobeye.png")
+        naoko_image_file = os.path.join(self.path_to_package,"scripts/naoko.png")
+        standing_person_image_file = os.path.join(self.path_to_package,"scripts/standing_person.png")
         
         # Get the face encodings for each face in each image file
         # Since there could be more than one face in each image, it returns a list of encordings.
         # But since I know each image only has one face, I only care about the first encoding in each image, so I grab index 0.
-        person_standing_image = face_recognition.load_image_file(person_standing_image_file)
-        person_standing_face_encoding = face_recognition.face_encodings(person_standing_image)[0]
+        bobeye_image = face_recognition.load_image_file(bobeye_image_file)
+        bobeye_face_encoding = face_recognition.face_encodings(bobeye_image)[0]
         
-        redhairman_image = face_recognition.load_image_file(redhairman_image_file)
-        redhairman_face_encoding = face_recognition.face_encodings(redhairman_image)[0]
+        naoko_image = face_recognition.load_image_file(naoko_image_file)
+        naoko_face_encoding = face_recognition.face_encodings(naoko_image)[0]
         
-        manthinkingdae_image = face_recognition.load_image_file(manthinkingdae_image_file)
-        manthinkingdae_face_encoding = face_recognition.face_encodings(manthinkingdae_image)[0]
+        standing_person_image = face_recognition.load_image_file(standing_person_image_file)
+        standing_person_face_encoding = face_recognition.face_encodings(standing_person_image)[0]
         
         
         known_faces = [
-                        person_standing_face_encoding,
-                        redhairman_face_encoding,
-                        manthinkingdae_face_encoding
+                        bobeye_face_encoding,
+                        naoko_face_encoding,
+                        standing_person_face_encoding
                         ]
         
         # Initialize some variables
@@ -97,11 +87,11 @@ class FaceRecogniser(object):
                 name = "Unknown"
     
                 if match[0] and not match[1] and not match[2]:
-                    name = "person_standing"
+                    name = "bobeye"
                 elif not match[0] and match[1] and not match[2]:
-                    name = "redhairman"
+                    name = "naoko"
                 elif not match[0] and not match[1] and match[2]:
-                    name = "manthinkingdae"
+                    name = "standing_person"
                 elif not match[0] and not match[1] and not match[2]:
                     name = ""
                 else:
