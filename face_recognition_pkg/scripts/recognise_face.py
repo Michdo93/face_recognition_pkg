@@ -24,16 +24,6 @@ class FaceRecogniser(object):
     
     def camera_callback(self,data):
         
-        """
-        try:
-            # We select bgr8 because its the OpneCV encoding by default
-            cv_image = self.bridge_object.imgmsg_to_cv2(data, desired_encoding="bgr8")
-        except CvBridgeError as e:
-            print(e)
-        
-        cv2.imshow("Image window", cv_image)
-        cv2.waitKey(1)
-        """
         self.recognise(data)
 
     def recognise(self,data):
@@ -49,8 +39,8 @@ class FaceRecogniser(object):
         # Load a sample picture and learn how to recognize it.
         image_path = os.path.join(self.path_to_package,"scripts/standing_person.png")
         
-        obama_image = face_recognition.load_image_file(image_path)
-        obama_face_encoding = face_recognition.face_encodings(obama_image)[0]
+        standing_person_image = face_recognition.load_image_file(image_path)
+        standing_person_face_encoding = face_recognition.face_encodings(standing_person_image)[0]
         
         # Initialize some variables
         face_locations = []
@@ -58,10 +48,6 @@ class FaceRecogniser(object):
         face_names = []
         process_this_frame = True
 
-
-        # Grab a single frame of video
-        #ret, frame = video_capture.read()
-        
         # Resize frame of video to 1/4 size for faster face recognition processing
         small_frame = cv2.resize(video_capture, (0, 0), fx=0.25, fy=0.25)
         
@@ -74,7 +60,7 @@ class FaceRecogniser(object):
             face_names = []
             for face_encoding in face_encodings:
                 # See if the face is a match for the known face(s)
-                match = face_recognition.compare_faces([obama_face_encoding], face_encoding)
+                match = face_recognition.compare_faces([standing_person_face_encoding], face_encoding)
                 name = "Unknown"
     
                 if match[0]:
