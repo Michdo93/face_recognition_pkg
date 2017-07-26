@@ -12,14 +12,16 @@ import rospkg
 class FaceRecogniser(object):
 
     def __init__(self):
-    
+        rospy.loginfo("Start FaceRecogniser Init process...")
         # get an instance of RosPack with the default search paths
         rospack = rospkg.RosPack()
         # get the file path for face_recognition_pkg
         self.path_to_package = rospack.get_path('face_recognition_pkg')
     
         self.bridge_object = CvBridge()
+        rospy.loginfo("Start camera suscriber...")
         self.image_sub = rospy.Subscriber("/head_camera/rgb/image_raw",Image,self.camera_callback)
+        rospy.loginfo("Finished FaceRecogniser Init process...Ready")
     
     def camera_callback(self,data):
         
@@ -36,9 +38,9 @@ class FaceRecogniser(object):
         
         
         # Load a sample picture of each person you want to recognise.
-        bobeye_image_file = os.path.join(self.path_to_package,"scripts/bobeye.png")
-        naoko_image_file = os.path.join(self.path_to_package,"scripts/naoko.png")
-        standing_person_image_file = os.path.join(self.path_to_package,"scripts/standing_person.png")
+        bobeye_image_file = os.path.join(self.path_to_package,"person_img/bobeye.png")
+        naoko_image_file = os.path.join(self.path_to_package,"person_img/naoko.png")
+        standing_person_image_file = os.path.join(self.path_to_package,"person_img/standing_person.png")
         
         # Get the face encodings for each face in each image file
         # Since there could be more than one face in each image, it returns a list of encordings.
@@ -78,8 +80,10 @@ class FaceRecogniser(object):
             face_locations = face_recognition.face_locations(small_frame)
             face_encodings = face_recognition.face_encodings(small_frame, face_locations)
     
+            if not face_encodings:
+                rospy.logwarn("No Faces found, please get closer...")
+    
             face_names = []
-            i = 0
             for face_encoding in face_encodings:
                 # See if the face is a match for the known face(s)
                 match = face_recognition.compare_faces(known_faces, face_encoding)
@@ -95,7 +99,7 @@ class FaceRecogniser(object):
                     name = ""
                 else:
                     name = "SOMETHING_IS_WRONG"
-                print name
+                rospy.loginfo(name)
     
                 face_names.append(name)
     

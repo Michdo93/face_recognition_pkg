@@ -12,15 +12,17 @@ import rospkg
 class FaceRecogniser(object):
 
     def __init__(self):
-    
+        rospy.loginfo("Start FaceRecogniser Init process...")
         # get an instance of RosPack with the default search paths
         rospack = rospkg.RosPack()
         # get the file path for face_recognition_pkg
         self.path_to_package = rospack.get_path('face_recognition_pkg')
 
         self.bridge_object = CvBridge()
+        rospy.loginfo("Start camera suscriber...")
         self.image_sub = rospy.Subscriber("/head_camera/rgb/image_raw",Image,self.camera_callback)
-    
+        rospy.loginfo("Finished FaceRecogniser Init process...Ready")
+        
     def camera_callback(self,data):
         
         self.recognise(data)
@@ -36,7 +38,7 @@ class FaceRecogniser(object):
         
         
         # Load a sample picture and learn how to recognize it.
-        image_path = os.path.join(self.path_to_package,"scripts/standing_person.png")
+        image_path = os.path.join(self.path_to_package,"person_img/standing_person.png")
         
         standing_person_image = face_recognition.load_image_file(image_path)
         standing_person_face_encoding = face_recognition.face_encodings(standing_person_image)[0]
@@ -61,6 +63,9 @@ class FaceRecogniser(object):
             face_locations = face_recognition.face_locations(small_frame)
             face_encodings = face_recognition.face_encodings(small_frame, face_locations)
     
+            if not face_encodings:
+                rospy.logwarn("No Faces found, please get closer...")
+                
             face_names = []
             for face_encoding in face_encodings:
                 # See if the face is a match for the known face(s)
@@ -68,10 +73,10 @@ class FaceRecogniser(object):
                 name = "Unknown"
     
                 if match[0]:
-                    print "MATCH"
+                    rospy.loginfo("MATCH")
                     name = "StandingPerson"
                 else:
-                    print "NO Match"
+                    rospy.logwarn("NO Match")
     
                 face_names.append(name)
 
