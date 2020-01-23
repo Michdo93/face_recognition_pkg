@@ -4,7 +4,12 @@ import os
 import rospy
 from sensor_msgs.msg import Image
 import rospkg
-sys.path.remove('/opt/ros/kinetic/lib/python2.7/dist-packages')
+try:
+    sys.path.remove('/opt/ros/kinetic/lib/python2.7/dist-packages')
+except Exception as e:
+    print(e)
+    print("No path needed to be deleted")
+
 import cv2
 import face_recognition
 from cv_bridge import CvBridge, CvBridgeError
